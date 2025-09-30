@@ -1,0 +1,230 @@
+{
+  "name": "CloudstaffTechnicalAssesment",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Github Repo ",
+        "formDescription": "Please input your email to get GitHub Repositories",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Email Addess ",
+              "fieldType": "email",
+              "placeholder": "e.g juandelacruz@cloudstaff.com",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "b9f4f42f-171b-4a9d-b2ec-e985fdb3139a",
+      "name": "On form submission",
+      "webhookId": "08a8c480-ac68-4cd0-8064-c4b468c75ebf",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "user",
+        "owner": {
+          "__rl": true,
+          "value": "https://github.com/TOKSWA",
+          "mode": "url"
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "position": [
+        848,
+        -16
+      ],
+      "id": "9b186740-18c9-449d-bd52-7eece0a5535c",
+      "name": "Get a user's repositories",
+      "webhookId": "5c39e327-de51-43af-abb4-1f64977e12ff",
+      "credentials": {
+        "githubOAuth2Api": {
+          "id": "Gy1jNGJuBYM53NYe",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.email }}\n",
+        "subject": "Thank you for submitting forms",
+        "message": "=\n\n{{ $json.reposHtml }}\n\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1488,
+        0
+      ],
+      "id": "f94a706a-e4cd-46ad-80a4-88259fb6c91a",
+      "name": "Send a message",
+      "webhookId": "9c172b81-38c0-4cd8-85a3-4ab204ad7337",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "N4Y8MnOGakVdp1OU",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const email = $node[\"On form submission\"].json[\"Email Addess \"];\n\n// Build HTML table\nlet reposTable = `\n  <h2>Here are the Repositories:</h2>\n  <table border=\"1\" cellpadding=\"6\" cellspacing=\"0\" style=\"border-collapse:collapse; font-family: Arial; font-size: 14px;\">\n    <tr style=\"background-color:#f2f2f2;\">\n      <th>#</th>\n      <th>Repository Name</th>\n      <th>Repository Link</th>\n      <th>Date Created</th>\n    </tr>\n`;\n\nitems.forEach((item, index) => {\n  // Convert ISO date string to readable format\n  const createdDate = new Date(item.json.created_at);\n  const readableDate = createdDate.toLocaleDateString('en-US', {\n    year: 'numeric',\n    month: 'short',\n    day: 'numeric',\n  });\n\n  reposTable += `\n    <tr>\n      <td>${index + 1}</td>\n      <td>${item.json.name}</td>\n      <td><a href=\"${item.json.html_url}\" target=\"_blank\">${item.json.name}</a></td>\n      <td>${readableDate}</td> \n    </tr>\n  `;\n});\n\nreposTable += `</table>`;\n\nreturn [{\n  json: {\n    email: email,\n    reposHtml: reposTable\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1232,
+        0
+      ],
+      "id": "d886e370-c066-412d-9881-8bd5b92ae333",
+      "name": "Merging Repositories"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the email input\nconst email = $input.first().json[\"Email Addess \"];\n\n// Check if the email ends with '@cloudstaff.com'\nif (typeof email === 'string' && email.endsWith(\"@cloudstaff.com\")) {\n    return [{ json: { valid: true, email: email } }];\n} else {\n    // Mark email as invalid\n    return [{ json: { valid: false, email: email } }];\n}\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        272,
+        0
+      ],
+      "id": "c7b7d354-4141-417e-89d6-87cd4a17ca85",
+      "name": "@cloudstaff.com GMAIL Filter"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0213993f-4e1c-44cd-bd42-c75ba75fa1f7",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        0
+      ],
+      "id": "559c9073-bdf9-4859-8891-0612191cbaed",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "errorMessage": "User Enterred Invalid Email Address"
+      },
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        688,
+        96
+      ],
+      "id": "8c081e05-ebc3-43a3-a1a7-a10ef7fefff3",
+      "name": "Stop and Error"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "@cloudstaff.com GMAIL Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a user's repositories": {
+      "main": [
+        [
+          {
+            "node": "Merging Repositories",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merging Repositories": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "@cloudstaff.com GMAIL Filter": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Get a user's repositories",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop and Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "07f7bee5-a27b-463e-83f7-83f226bc5b87",
+  "meta": {
+    "instanceId": "bd2fa6500a3d02f1996add6d6100c4b9ed5decc97b967ab6096ac62a46c15254"
+  },
+  "id": "3sSX6YBIQAAUkaIe",
+  "tags": []
+}
