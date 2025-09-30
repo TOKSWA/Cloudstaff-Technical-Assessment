@@ -30,7 +30,6 @@
     },
     {
       "parameters": {
-        "authentication": "oAuth2",
         "resource": "user",
         "owner": {
           "__rl": true,
@@ -49,9 +48,9 @@
       "name": "Get a user's repositories",
       "webhookId": "5c39e327-de51-43af-abb4-1f64977e12ff",
       "credentials": {
-        "githubOAuth2Api": {
-          "id": "Gy1jNGJuBYM53NYe",
-          "name": "GitHub account"
+        "githubApi": {
+          "id": "6NCJC9uqhWGk1tuI",
+          "name": "GitHub account 2"
         }
       }
     },
@@ -221,7 +220,7 @@
   "settings": {
     "executionOrder": "v1"
   },
-  "versionId": "07f7bee5-a27b-463e-83f7-83f226bc5b87",
+  "versionId": "08ef65b6-8a5e-43cd-b1e2-03584f7c0275",
   "meta": {
     "instanceId": "bd2fa6500a3d02f1996add6d6100c4b9ed5decc97b967ab6096ac62a46c15254"
   },

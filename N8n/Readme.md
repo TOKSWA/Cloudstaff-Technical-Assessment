@@ -23,7 +23,7 @@ This n8n workflow allows users to submit their email addresses via a form, fetch
    - This ensures only authorized users can receive repository info.
 
 3. **Get a User's Repositories (GitHub Node)**  
-   - Uses OAuth2 authentication to access the GitHub account.
+   - Uses GitHub API to access the GitHub account.
    - Fetches all repositories for the specified user.
 
 4. **Merging Repositories (Code Node)**  
@@ -40,15 +40,3 @@ This n8n workflow allows users to submit their email addresses via a form, fetch
 
 ---
 
-## Email Validation
-
-The workflow ensures the email ends with `@cloudstaff.com` using a Code node:
-
-```javascript
-const email = $input.first().json["Email Addess "];
-
-if (typeof email === 'string' && email.endsWith("@cloudstaff.com")) {
-    return [{ json: { valid: true, email: email } }];
-} else {
-    return [{ json: { valid: false, email: email } }];
-}
